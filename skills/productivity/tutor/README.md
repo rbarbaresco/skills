@@ -22,7 +22,7 @@ The first time you use a docs source, the tutor saves a list of its pages to `.t
 
 For a local folder, the index links each file by its absolute path, so that index only works on your machine.
 
-The tutor searches the index and pages instead of reading them whole (each page is downloaded to a temporary file, searched, then deleted), and prefers a page's Markdown version (`page.md`) when the site has one. That keeps each answer cheap enough for small context windows.
+The tutor searches the index and pages instead of reading them whole (each web page is downloaded to a temporary file, searched, then deleted), and prefers a page's Markdown version (`page.md`) when the site has one. That keeps each answer cheap enough for small context windows.
 
 Commit `.tutor/` to share an index for a docs site, or gitignore it to keep it local.
 
