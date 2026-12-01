@@ -51,6 +51,8 @@ You start these yourself; Claude never triggers them on its own.
 
 Claude reaches for these when a task matches; you can also call them by name.
 
+- **[tutor](./skills/productivity/tutor/SKILL.md)**: a tutor for one set of docs. Point it at a docs URL or a local folder and ask questions: each answer is a few sentences with a link to the page behind it, and it says plainly when something is a documented limitation or isn't in the docs, rather than guessing. It keeps a page index in the plugin's data folder (under `~/.claude/plugins/data/` by default), never in your project, so later sessions on the same docs skip the indexing. It reads only what each question needs, so it fits small context windows.
+
 - **[warm-context](./skills/productivity/warm-context/SKILL.md)**: build and load *warm-context packs*: researched domain knowledge (concepts, options, trade-offs, pitfalls) stored as indexed Markdown, so a planning session starts warm instead of from zero. Run `/rbarbaresco-skills:warm-context <topic>` to build or load a pack.
 
   > **Beta:** the pack format and how packs are found may still change between versions.
