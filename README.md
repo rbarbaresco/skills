@@ -57,6 +57,8 @@ Claude reaches for these when a task matches; you can also call them by name.
 
   Packs live in `.warm-context/` inside the folder you're working in, so a project starts with its context already there. On the first pack, the skill adds a pointer to that folder's `AGENTS.md`, so every later session there knows which packs exist. Commit `.warm-context/` to share it, or gitignore it to keep it local.
 
+- **[tutor](./skills/productivity/tutor/SKILL.md)**: a tutor for one set of docs. Point it at a docs URL or a local folder and ask questions: each answer is a few sentences with a link to the page behind it, and it says plainly when something is a documented limitation or isn't in the docs, rather than guessing. It keeps a page index in `.tutor/` inside the folder you're working in, so later sessions on the same docs skip the indexing. It reads only what each question needs, so it fits small context windows.
+
 ## License
 
 MIT
