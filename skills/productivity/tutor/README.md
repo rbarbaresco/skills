@@ -14,7 +14,7 @@ Then ask away: "how do I skip a test only on Windows?"
 
 ## The index
 
-The first time you use a docs source, the tutor saves a list of its pages to `plugins/data/<plugin>/tutor/<slug>/index.md` under your Claude config folder (usually `~/.claude`), the plugin's own data folder. Every later session reuses it, from any project, and nothing is written to the folder you're working in. Uninstalling the plugin deletes the indexes; the tutor rebuilds them on the next use. In agents other than Claude Code, the indexes go to `~/.tutor/` instead.
+The first time you use a docs source, the tutor saves a list of its pages to `plugins/data/<plugin>/tutor/<slug>/index.md` under your Claude config folder (usually `~/.claude`), the plugin's own data folder. Every later session reuses it, from any project, and nothing is written to the folder you're working in. Because the data folder is outside your project, Claude Code asks permission the first time the tutor writes there. Uninstalling the plugin deletes the indexes; the tutor rebuilds them on the next use. In agents other than Claude Code, the indexes go to `~/.tutor/` instead.
 
 - If the site publishes an [`llms.txt`](https://llmstxt.org/) that lists its pages, the tutor keeps that file unchanged under a source line.
 - Otherwise it builds the list from the docs' table of contents or sitemap, in the same `- [title](url)` format, so every index reads the same.
