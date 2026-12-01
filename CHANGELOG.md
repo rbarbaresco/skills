@@ -2,7 +2,7 @@
 
 ## 0.9.0
 
-- Add `tutor` (model-invoked): answers questions about one set of docs (a URL or a local folder) in a few sentences, linking the page behind each answer, and says when something is a documented limitation or not in the docs instead of guessing. Keeps a page index per docs source in `./.tutor/<slug>/index.md`: the site's `llms.txt` as is when it lists pages, otherwise one built from the table of contents in the same `- [title](url)` format. It greps the index and pages rather than reading them whole, so it fits small context windows.
+- Add `tutor` (model-invoked): answers questions about one set of docs (a URL or a local folder) in a few sentences, linking the page behind each answer, and says when something is a documented limitation or not in the docs instead of guessing. Keeps a page index per docs source in `./.tutor/<slug>/index.md`: the site's `llms.txt` (under a source line) when it lists pages, otherwise one built from the table of contents in the same `- [title](url)` format. It downloads pages to a temporary file and greps them rather than reading them whole, so it fits small context windows.
 
 ## 0.8.0
 
