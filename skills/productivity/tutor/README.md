@@ -2,7 +2,7 @@
 
 Ask questions about one set of docs and get short answers, each with a link to the page that backs it. When the docs say something can't be done, the tutor tells you it's a documented limitation; when the docs don't cover it, it says so instead of guessing.
 
-**Type:** model-invoked. Claude uses it when you ask about docs it already has an index for. You can also run `/rbarbaresco-skills:tutor <docs URL or folder>` yourself.
+**Type:** model-invoked. Claude uses it when you ask to be tutored on a tool's docs, or ask questions about docs you name. You can also run `/rbarbaresco-skills:tutor <docs URL or folder>` yourself.
 
 ## Usage
 
@@ -20,6 +20,8 @@ The first time you use a docs source, the tutor saves a list of its pages to `.t
 - Otherwise it builds the list from the docs' table of contents or sitemap, in the same `- [title](url)` format, so every index reads the same.
 - The first line records the source and date. The tutor rebuilds the index when you ask, or when it is more than 3 months old.
 
-The tutor searches the index and pages instead of reading them whole, and prefers a page's Markdown version (`page.md`) when the site has one. That keeps each answer cheap enough for small context windows.
+For a local folder, the index links each file by its absolute path.
+
+The tutor searches the index and pages instead of reading them whole (a long page is saved to a temporary file, searched, then deleted), and prefers a page's Markdown version (`page.md`) when the site has one. That keeps each answer cheap enough for small context windows.
 
 Commit `.tutor/` to share an index, or gitignore it to keep it local.
