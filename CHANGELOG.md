@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.0
+
+- Add `pr-retro` (user-invoked): reports your PRs for a period (the last 10 days by default; `--days`, `--since`/`--until`) as one fixed table: opened, merged, closed without merging, still in draft and reverts merged, with opened and merged per working day. The per-day rate uses Mon–Fri by default (`--week 6` or `7` to change it) and the table says which. `--org`, `--repo` and `--author` narrow it. A bundled stdlib Python script fills `assets/table.md` from GitHub search counts through `gh`, so the same period gives the same numbers; add a row by editing the template.
+
 ## 0.9.0
 
 - Add `tutor` (model-invoked): answers questions about one set of docs (a URL or a local folder) in a few sentences, linking the page behind each answer, and says when something is a documented limitation or not in the docs instead of guessing. Keeps a page index per docs source in the plugin's data folder (`${CLAUDE_PLUGIN_DATA}/tutor/<slug>/index.md`; `~/.tutor/` outside Claude Code), never in the working folder: the site's `llms.txt` (under a source line) when it lists pages, otherwise one built from the table of contents or sitemap in the same `- [title](url)` format. It downloads web pages to a temporary file (local files are grepped in place) and greps them rather than reading them whole, so it fits small context windows.
