@@ -20,10 +20,10 @@ See how many pull requests you opened and merged over a period, and how many per
 | A fixed range | `--since 2026-11-01 --until 2026-11-30`, or "last month" |
 | Per day over Mon–Sat, or every day | `--week 6`, `--week 7` (default `5`, Mon–Fri) |
 | One company's repos | `--org acme` (the GitHub org; repeatable) |
-| One repo | `--repo owner/name` (repeatable) |
+| One repo | `--repo owner/name` (repeatable; not together with `--org`) |
 | Someone else's PRs | `--author octocat` (default: you, the `gh` user) |
 
-Without `--org` or `--repo` it counts your PRs in every repo GitHub search can see.
+Without `--org` or `--repo` it counts your PRs in every repo GitHub search can see. An end date after today is cut to today, so "this month" is rated over the days so far, and the header shows the dates used.
 
 ## What you get
 

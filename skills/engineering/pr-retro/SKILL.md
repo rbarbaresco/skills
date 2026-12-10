@@ -23,10 +23,10 @@ python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/engineering/pr-retro/scripts/retro.py [f
 | "30 days ending Nov 30" | `--days 30 --until 2026-11-30` |
 | "count Saturdays too", "6-day week" | `--week 6` (`--week 7` for every day; default 5 = Mon–Fri) |
 | "at acme", "for my company acme" | `--org acme` (repeatable) |
-| "in owner/repo" | `--repo owner/repo` (repeatable) |
+| "in owner/repo" | `--repo owner/repo` (repeatable; not with `--org`: GitHub search would OR them, so pass just `--repo`) |
 | "for octocat" | `--author octocat` (default: the `gh` user) |
 
-Turn relative dates ("last month", "this quarter") into explicit `--since`/`--until` dates, and say which dates you used. If a company name isn't obviously its GitHub org, ask for the org rather than guessing.
+Turn relative dates ("last month", "this quarter") into explicit `--since`/`--until` dates, and say which dates you used. An end date after today is cut to today, so a period still running ("this month") is rated over the days so far. If a company name isn't obviously its GitHub org, ask for the org rather than guessing.
 
 ## Output
 

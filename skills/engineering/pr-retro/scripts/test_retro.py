@@ -1,5 +1,6 @@
 """Run: python3 -I -m unittest discover -s skills/engineering/pr-retro/scripts"""
-import datetime as dt, sys, unittest
+import datetime as dt, subprocess, sys, unittest
+from unittest import mock
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -26,12 +27,21 @@ class Period(unittest.TestCase):
         a = args('--days', '30', '--until', '2026-11-30')
         self.assertEqual(retro.period(a, TODAY), (dt.date(2026, 11, 1), dt.date(2026, 11, 30)))
 
+    def test_future_until_is_clamped_to_today(self):
+        a = args('--since', '2026-12-01', '--until', '2026-12-31')
+        self.assertEqual(retro.period(a, TODAY), (dt.date(2026, 12, 1), TODAY))
+
+    def test_future_since(self):
+        with self.assertRaisesRegex(ValueError, 'after today'):
+            retro.period(args('--since', '2026-12-11'), TODAY)
+
     def test_until_before_since(self):
         with self.assertRaises(ValueError):
             retro.period(args('--since', '2026-11-10', '--until', '2026-11-01'), TODAY)
 
     def test_bad_combinations_exit(self):
-        for argv in (['--days', '5', '--since', '2026-11-01'], ['--days', '0'], ['--since', '11/01'], ['--week', '4']):
+        for argv in (['--days', '5', '--since', '2026-11-01'], ['--days', '0'], ['--since', '11/01'], ['--week', '4'],
+                     ['--org', 'a', '--repo', 'a/b']):
             with self.subTest(argv=argv), self.assertRaises(SystemExit):
                 retro.parse_args(argv)
 
@@ -75,9 +85,12 @@ class Render(unittest.TestCase):
         self.assertEqual(seen, ['is:pr user:a reviewed-by:me -author:me', 'is:pr user:a author:me created:2026-12-01..2026-12-10'])
 
     def test_scope_qualifiers(self):
-        out, seen = self.run_render('--author', 'octocat', '--org', 'a', '--org', 'b', '--repo', 'c/d')
-        self.assertTrue(seen[0].startswith('is:pr user:a user:b repo:c/d author:octocat '))
-        self.assertTrue(out.startswith('octocat, org a, org b, repo c/d '))
+        out, seen = self.run_render('--author', 'octocat', '--org', 'a', '--org', 'b')
+        self.assertTrue(seen[0].startswith('is:pr user:a user:b author:octocat '))
+        self.assertTrue(out.startswith('octocat, org a, org b '))
+        out, seen = self.run_render('--repo', 'c/d', '--repo', 'e/f')
+        self.assertTrue(seen[0].startswith('is:pr repo:c/d repo:e/f author:me '))
+        self.assertTrue(out.startswith('me, repo c/d, repo e/f '))
 
     def test_no_working_days(self):
         with self.assertRaises(ValueError):
@@ -89,8 +102,32 @@ class Render(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             retro.render(self.T, args(), TODAY, boom, lambda: 'me')
 
-    def test_shipped_template_has_cells(self):
-        self.assertGreaterEqual(len(retro.CELL.findall(retro.TEMPLATE.read_text())), 5)
+    def test_shipped_template_renders_fully(self):
+        out = retro.render(retro.TEMPLATE.read_text(encoding='utf-8'), args(), TODAY, lambda q: 3, lambda: 'me')
+        self.assertNotIn('{', out)
+        self.assertIn('me, all repos, 2026-12-01 → 2026-12-10: 8 business days (Mon–Fri)', out)
+        self.assertIn('| Opened | 3 | 0.38 |', out)
+
+
+class Gh(unittest.TestCase):
+    def fake_run(self, stdout, code=0):
+        return mock.patch.object(retro.subprocess, 'run', return_value=subprocess.CompletedProcess([], code, stdout, 'boom'))
+
+    def test_count_calls_search_with_get(self):
+        with self.fake_run('50 false\n') as run:
+            self.assertEqual(retro.gh_count('is:pr author:me'), 50)
+        argv = run.call_args.args[0]
+        self.assertEqual(argv[:5], ['gh', 'api', '-X', 'GET', 'search/issues'])
+        self.assertIn('q=is:pr author:me', argv)
+
+    def test_incomplete_or_garbled_results_fail(self):
+        for out in ('50 true', '', 'null false'):
+            with self.subTest(out=out), self.fake_run(out), self.assertRaises(RuntimeError):
+                retro.gh_count('q')
+
+    def test_gh_error_fails(self):
+        with self.fake_run('', code=1), self.assertRaisesRegex(RuntimeError, 'boom'):
+            retro.gh_count('q')
 
 
 if __name__ == '__main__':

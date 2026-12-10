@@ -27,19 +27,23 @@ def parse_args(argv):
                    help='working days per week for the per-day rate: 5 = Mon-Fri (default), 6 = Mon-Sat, 7 = all')
     p.add_argument('--author', default='@me', help='GitHub login whose PRs are counted (default: you)')
     p.add_argument('--org', action='append', default=[], help='only PRs in repos owned by this org or user; repeatable')
-    p.add_argument('--repo', action='append', default=[], help='only PRs in this OWNER/NAME repo; repeatable')
+    p.add_argument('--repo', action='append', default=[], help='only PRs in this OWNER/NAME repo; repeatable; not with --org')
     p.add_argument('--template', type=Path, default=TEMPLATE)
     a = p.parse_args(argv)
     if a.days is not None and a.since:
         p.error('use --days or --since, not both')
+    if a.org and a.repo:  # GitHub search ORs user: and repo:, so together they widen instead of narrowing
+        p.error('use --org or --repo, not both (to narrow an org to one repo, pass just --repo)')
     if a.days is not None and a.days < 1:
         p.error('--days must be at least 1')
     return a, p
 
 
 def period(a, today):
-    until = a.until or today
+    until = min(a.until or today, today)  # days still to come would dilute the per-day rate
     since = a.since or until - dt.timedelta(days=(a.days or 10) - 1)
+    if since > today:
+        raise ValueError(f'--since {since} is after today ({today})')
     if until < since:
         raise ValueError(f'--until {until} is before --since {since}')
     return since, until
@@ -65,7 +69,11 @@ def gh(*args):
 
 
 def gh_count(query):
-    return int(gh('-X', 'GET', 'search/issues', '-f', f'q={query}', '-q', '.total_count'))
+    out = gh('-X', 'GET', 'search/issues', '-f', f'q={query}', '-q', '"\\(.total_count) \\(.incomplete_results)"')
+    count, incomplete = out.split() if len(out.split()) == 2 else (None, None)
+    if not (count or '').isdigit() or incomplete != 'false':
+        raise RuntimeError(f'GitHub search gave no exact count for {query!r} (got {out!r}); run it again')
+    return int(count)
 
 
 def gh_login():
@@ -100,7 +108,7 @@ def render(template, a, today, count=gh_count, login=gh_login):
 def main(argv=None):
     a, p = parse_args(argv)
     try:
-        print(render(a.template.read_text(), a, dt.datetime.now(dt.timezone.utc).date()), end='')
+        print(render(a.template.read_text(encoding='utf-8'), a, dt.datetime.now(dt.timezone.utc).date()), end='')
     except ValueError as e:
         p.error(str(e))
     except RuntimeError as e:
