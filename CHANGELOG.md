@@ -2,7 +2,7 @@
 
 ## 0.10.0
 
-- Add `pr-retro` (user-invoked): reports your PRs for a period (the last 10 days by default; `--days`, `--since`/`--until`) as one fixed table: opened, merged, closed without merging, still in draft and reverts merged, with opened and merged per working day. The per-day rate uses Mon–Fri by default (`--week 6` or `7` to change it) and the table says which. `--org`, `--repo` and `--author` narrow it. A bundled stdlib Python script fills `assets/table.md` from GitHub search counts through `gh`, so the same period gives the same numbers; add a row by editing the template.
+- Add `pr-retro` (user-invoked): reports your PRs for a period (the last 10 days by default; `--days`, `--since`/`--until`) as one fixed table: opened, merged, closed without merging, still in draft and reverts merged, with opened and merged per working day. The per-day rate uses Mon–Fri by default (`--week 6` or `7` to change it) and the table says which. `--org` or `--repo` (not both: GitHub search would OR them) and `--author` narrow it; an end date after today is cut to today. A bundled stdlib Python script fills `assets/table.md` from GitHub search counts through `gh`, so the same period gives the same numbers; add a row by editing the template.
 
 ## 0.9.0
 

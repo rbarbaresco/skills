@@ -40,13 +40,13 @@ def parse_args(argv):
 
 
 def period(a, today):
-    until = min(a.until or today, today)  # days still to come would dilute the per-day rate
+    until = a.until or today
     since = a.since or until - dt.timedelta(days=(a.days or 10) - 1)
     if since > today:
-        raise ValueError(f'--since {since} is after today ({today})')
+        raise ValueError(f'the period starts {since}, after today ({today})')
     if until < since:
         raise ValueError(f'--until {until} is before --since {since}')
-    return since, until
+    return since, min(until, today)  # days still to come would dilute the per-day rate
 
 
 def working_days(since, until, week):
@@ -106,6 +106,7 @@ def render(template, a, today, count=gh_count, login=gh_login):
 
 
 def main(argv=None):
+    sys.stdout.reconfigure(encoding='utf-8')  # the template's → and ÷ crash a cp1252 console
     a, p = parse_args(argv)
     try:
         print(render(a.template.read_text(encoding='utf-8'), a, dt.datetime.now(dt.timezone.utc).date()), end='')

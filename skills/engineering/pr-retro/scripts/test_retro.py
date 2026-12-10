@@ -31,9 +31,15 @@ class Period(unittest.TestCase):
         a = args('--since', '2026-12-01', '--until', '2026-12-31')
         self.assertEqual(retro.period(a, TODAY), (dt.date(2026, 12, 1), TODAY))
 
+    def test_future_until_with_days_counts_back_from_until(self):
+        a = args('--days', '30', '--until', '2026-12-31')
+        self.assertEqual(retro.period(a, TODAY), (dt.date(2026, 12, 2), TODAY))
+
     def test_future_since(self):
         with self.assertRaisesRegex(ValueError, 'after today'):
             retro.period(args('--since', '2026-12-11'), TODAY)
+        with self.assertRaisesRegex(ValueError, 'after today'):
+            retro.period(args('--days', '5', '--until', '2027-01-01'), TODAY)
 
     def test_until_before_since(self):
         with self.assertRaises(ValueError):
@@ -107,6 +113,19 @@ class Render(unittest.TestCase):
         self.assertNotIn('{', out)
         self.assertIn('me, all repos, 2026-12-01 → 2026-12-10: 8 business days (Mon–Fri)', out)
         self.assertIn('| Opened | 3 | 0.38 |', out)
+
+
+class Main(unittest.TestCase):
+    def exit_code(self, argv, error=None):
+        with mock.patch.object(retro, 'render', side_effect=error), mock.patch('sys.stderr'), mock.patch('sys.stdout'):
+            with self.assertRaises(SystemExit) as cm:
+                retro.main(argv)
+        return cm.exception.code
+
+    def test_exit_codes(self):
+        self.assertEqual(self.exit_code(['--org', 'a', '--repo', 'a/b']), 2)  # bad flags
+        self.assertEqual(self.exit_code([], ValueError('no working days')), 2)  # bad period
+        self.assertEqual(self.exit_code([], RuntimeError('gh failed')), 'gh failed')  # gh error: message, exit 1
 
 
 class Gh(unittest.TestCase):
